@@ -747,34 +747,16 @@ export const GenshinWish: React.FC = () => {
   const activeRarity = revealedWish ? RARITY_CONFIGS[revealedWish.rarity] : null;
   const activeElement = revealedWish ? ELEMENT_CONFIGS[revealedWish.element] : null;
 
-  const statusExtra = (
+  const statusExtra = pityEnabled ? (
     <div className="flex items-center gap-2 flex-wrap">
-      {revealedWish && activeRarity && activeElement && (
-        <div
-          className="px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-black flex items-center gap-2"
-          style={{
-            backgroundColor: activeRarity.badgeBg,
-            borderColor: activeRarity.borderColor,
-            color: '#FFFFFF',
-          }}
-        >
-          <span>{activeElement.icon}</span>
-          <span className="max-w-[140px] truncate">{revealedWish.student.name}</span>
-          <span style={{ color: activeRarity.glow }}>
-            {'★'.repeat(activeRarity.stars)}
-          </span>
-        </div>
-      )}
-      {pityEnabled && (
-        <div className="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs font-bold text-amber-200 flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-          <span>
-            Bảo hiểm 5★: <span className="font-black text-amber-300">{pityCount}/{PITY_THRESHOLD}</span>
-          </span>
-        </div>
-      )}
+      <div className="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs font-bold text-amber-200 flex items-center gap-1.5">
+        <Sparkles className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
+        <span>
+          Bảo hiểm 5★: <span className="font-black text-amber-300">{pityCount}/{PITY_THRESHOLD}</span>
+        </span>
+      </div>
     </div>
-  );
+  ) : null;
 
   const secondaryAction = (
     <button
