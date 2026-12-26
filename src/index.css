@@ -112,16 +112,37 @@
 /* Glassmorphism helpers */
 .glass-panel {
   background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .glass-panel-dark {
-  background: rgba(15, 23, 42, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(15, 23, 42, 0.97);
   border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.pixel-student-avatar {
+  display: inline-block;
+  flex: none;
+  background-image: url('/assets/pixel/kenney-characters.png');
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+@keyframes gacha-capsule-jostle {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-5deg); }
+  50% { transform: translate3d(2px, -3px, 0) rotate(6deg); }
+}
+
+@keyframes gacha-crank-spin {
+  to { transform: rotate(360deg); }
+}
+
+.gacha-capsule-jostle {
+  animation: gacha-capsule-jostle 0.8s ease-in-out infinite;
+}
+
+.gacha-crank-spin {
+  animation: gacha-crank-spin 0.65s linear infinite;
 }
 
 /* Accessibility: respect prefers-reduced-motion */

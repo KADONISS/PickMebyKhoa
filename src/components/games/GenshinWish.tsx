@@ -230,13 +230,16 @@ export const GenshinWish: React.FC = () => {
   const timersRef = useRef<number[]>([]);
   const runIdRef = useRef(0);
   const isWishingRef = useRef(false);
-  isWishingRef.current = isWishing;
   const starsRef = useRef<StarPoint[]>(generateBackgroundStars(85));
   const trailRef = useRef<Array<{ x: number; y: number }>>([]);
   const particlesRef = useRef<SparkleParticle[]>([]);
   const ringsRef = useRef<PulseRing[]>([]);
   const colorShiftedRef = useRef(false);
   const impactTriggeredRef = useRef(false);
+
+  useEffect(() => {
+    isWishingRef.current = isWishing;
+  }, [isWishing]);
 
   const constellationPairs = useMemo(
     () => [
@@ -354,21 +357,37 @@ export const GenshinWish: React.FC = () => {
     if (isWishing) return;
 
     let active = true;
+    let lastDraw = 0;
     const renderIdle = (now: number) => {
-      if (!active) return;
-      const canvas = canvasRef.current;
-      const ctx = canvas?.getContext('2d');
-      if (ctx) {
-        const { width, height, dpr } = sizeRef.current;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawNightSky(ctx, width, height, now / 1000);
+      if (!active || document.hidden) return;
+      if (now - lastDraw >= 50) {
+        const canvas = canvasRef.current;
+        const ctx = canvas?.getContext('2d');
+        if (ctx) {
+          const { width, height, dpr } = sizeRef.current;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawNightSky(ctx, width, height, now / 1000);
+        }
+        lastDraw = now;
       }
       idleRafRef.current = requestAnimationFrame(renderIdle);
     };
 
-    idleRafRef.current = requestAnimationFrame(renderIdle);
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (idleRafRef.current !== null) cancelAnimationFrame(idleRafRef.current);
+        idleRafRef.current = null;
+      } else if (active && idleRafRef.current === null) {
+        lastDraw = 0;
+        idleRafRef.current = requestAnimationFrame(renderIdle);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    if (!document.hidden) idleRafRef.current = requestAnimationFrame(renderIdle);
     return () => {
       active = false;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (idleRafRef.current !== null) {
         cancelAnimationFrame(idleRafRef.current);
         idleRafRef.current = null;
@@ -802,7 +821,7 @@ export const GenshinWish: React.FC = () => {
         {/* Idle prompt overlay */}
         {!isWishing && !showRevealCard && (
           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
-            <div className="px-5 py-3 rounded-2xl bg-slate-950/65 backdrop-blur-md border border-indigo-300/25 shadow-xl max-w-md">
+            <div className="px-5 py-3 rounded-2xl bg-slate-950/90 border border-indigo-300/25 shadow-xl max-w-md">
               <div className="text-4xl mb-2" aria-hidden="true">
                 🌠
               </div>
@@ -821,7 +840,7 @@ export const GenshinWish: React.FC = () => {
         {showRevealCard && revealedWish && activeRarity && activeElement && (
           <div className="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
             <div
-              className="relative w-full max-w-lg rounded-3xl p-6 sm:p-8 bg-slate-950/88 backdrop-blur-xl text-center overflow-hidden shadow-2xl"
+              className="relative w-full max-w-lg rounded-3xl p-6 sm:p-8 bg-slate-950/98 text-center overflow-hidden shadow-2xl"
               style={{
                 border: `2px solid ${activeRarity.borderColor}`,
                 boxShadow: `0 0 48px ${activeRarity.color}55, inset 0 0 28px ${activeRarity.color}22`,

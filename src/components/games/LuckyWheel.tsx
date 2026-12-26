@@ -314,7 +314,7 @@ export const LuckyWheel: React.FC = () => {
       <div className="clay-card rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center relative overflow-hidden min-h-[450px]">
         {/* Ambient Spotlight Glow */}
         <div
-          className={`absolute w-[480px] h-[480px] rounded-full blur-3xl pointer-events-none transition-opacity duration-500 ${
+          className={`absolute w-[480px] h-[480px] rounded-full pointer-events-none transition-opacity duration-500 ${
             isSpinning
               ? 'bg-gradient-to-tr from-amber-500/30 via-orange-500/25 to-yellow-400/30 opacity-100'
               : 'bg-gradient-to-tr from-amber-500/15 via-orange-500/15 to-yellow-400/15 opacity-80'

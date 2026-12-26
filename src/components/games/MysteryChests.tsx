@@ -4,6 +4,7 @@ import { SPEED_DURATIONS } from '../../types';
 import { soundManager } from '../../utils/sound';
 import { Shuffle, Lock, Unlock } from 'lucide-react';
 import { GameStageHUD } from '../GameStageHUD';
+import { PixelStudentAvatar } from '../PixelStudentAvatar';
 import type { Student } from '../../types';
 
 interface ChestItem {
@@ -219,9 +220,7 @@ export const MysteryChests: React.FC = () => {
                 <div className="relative flex flex-col items-center justify-center mt-2">
                   {isOpened ? (
                     <div className="flex flex-col items-center animate-pop-in">
-                      <span className="text-3xl sm:text-4xl filter drop-shadow-[0_0_12px_rgba(52,211,153,0.8)]">
-                        {chest.student.avatarEmoji || '👑'}
-                      </span>
+                      <PixelStudentAvatar student={chest.student} size={48} />
                       <span className="text-emerald-200 font-black text-xs sm:text-sm mt-1 text-center line-clamp-1 projector-text">
                         {chest.student.name}
                       </span>

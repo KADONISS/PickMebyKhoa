@@ -2,6 +2,7 @@ import React, { useEffect, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import { useClassroom } from '../hooks/useClassroomStore';
 import { soundManager } from '../utils/sound';
+import { PixelStudentAvatar } from './PixelStudentAvatar';
 import { Trophy, CheckCircle, RotateCcw, X, Sparkles } from 'lucide-react';
 
 export const WinnerModal: React.FC = () => {
@@ -9,8 +10,10 @@ export const WinnerModal: React.FC = () => {
   const { isOpen, winner } = winnerState;
 
   const triggerConfetti = useCallback(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     // Multi-stage fireworks and confetti blast
-    const count = 200;
+    const count = 100;
     const defaults = {
       origin: { y: 0.65 },
       zIndex: 9999,
@@ -67,9 +70,9 @@ export const WinnerModal: React.FC = () => {
   if (!isOpen || !winner) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 animate-in fade-in duration-300">
       {/* Background glow circle */}
-      <div className="absolute w-[500px] h-[500px] bg-gradient-to-tr from-amber-400/20 via-pink-500/20 to-purple-600/20 rounded-full blur-3xl pointer-events-none animate-pulse-fast" />
+      <div className="absolute w-[500px] h-[500px] bg-gradient-to-tr from-amber-400/15 via-pink-500/15 to-purple-600/15 rounded-full pointer-events-none animate-pulse-fast" />
 
       {/* Main card */}
       <div className="relative w-full max-w-2xl bg-gradient-to-b from-white via-amber-50/50 to-white rounded-3xl shadow-2xl border-4 border-amber-300 p-8 sm:p-12 text-center overflow-hidden transform animate-in zoom-in-95 duration-300">
@@ -90,9 +93,7 @@ export const WinnerModal: React.FC = () => {
         {/* Crown & Trophy badge */}
         <div className="inline-flex items-center justify-center relative mb-4">
           <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-amber-400 via-amber-300 to-yellow-200 p-1.5 shadow-xl shadow-amber-500/30 flex items-center justify-center">
-            <span className="text-5xl sm:text-6xl filter drop-shadow-md">
-              {winner.avatarEmoji || '👑'}
-            </span>
+            <PixelStudentAvatar student={winner} size={64} />
           </div>
           <div className="absolute -top-3 -right-2 bg-gradient-to-r from-amber-500 to-yellow-400 text-white p-2 rounded-full shadow-lg animate-bounce-slight">
             <Trophy className="w-6 h-6 text-white" />

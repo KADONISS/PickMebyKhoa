@@ -54,9 +54,9 @@ export const GameLobby: React.FC = () => {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 py-6 sm:py-8 flex flex-col gap-7 animate-pop-in">
       {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-purple-600/20 border-2 border-amber-400/40 p-6 sm:p-8 backdrop-blur-md shadow-2xl">
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 -mb-12 w-48 h-48 bg-purple-500/15 rounded-full blur-2xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-purple-600/20 border-2 border-amber-400/40 p-6 sm:p-8 shadow-2xl">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-amber-400/10 rounded-full pointer-events-none" />
+        <div className="absolute bottom-0 left-1/3 -mb-12 w-48 h-48 bg-purple-500/10 rounded-full pointer-events-none" />
 
         <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-3">
@@ -168,14 +168,14 @@ export const GameLobby: React.FC = () => {
             >
               {/* Card Top Banner with Gradient */}
               <div className={`p-6 bg-gradient-to-br ${game.colorGradient} text-white relative overflow-hidden`}>
-                <div className="absolute -right-4 -bottom-4 w-28 h-28 bg-white/15 rounded-full blur-xl pointer-events-none group-hover:scale-150 transition-transform duration-500" />
+                <div className="absolute -right-4 -bottom-4 w-28 h-28 bg-white/10 rounded-full pointer-events-none group-hover:scale-125 transition-transform duration-300" />
 
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-16 h-16 rounded-2xl bg-white/25 backdrop-blur-md flex items-center justify-center text-3xl shadow-lg border border-white/40 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                  <div className="w-16 h-16 rounded-2xl bg-white/25 flex items-center justify-center text-3xl shadow-lg border border-white/40 group-hover:scale-105 transition-transform duration-200">
                     <span aria-hidden="true">{game.icon}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-black px-3 py-1 rounded-full bg-black/35 backdrop-blur-sm border border-white/25 text-white shadow-sm">
+                    <span className="text-xs font-black px-3 py-1 rounded-full bg-black/50 border border-white/25 text-white shadow-sm">
                       {game.badge}
                     </span>
                     <span

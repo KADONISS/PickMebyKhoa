@@ -1,22 +1,23 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { ClassroomProvider, useClassroom } from './hooks/useClassroomStore';
 import { useGlobalKeyboardControls } from './hooks/useKeyboardControls';
 import { Navbar } from './components/Navbar';
 import { ClassroomDrawer } from './components/ClassroomDrawer';
 import { WinnerModal } from './components/WinnerModal';
 import { GameLobby } from './components/GameLobby';
-import { LuckyWheel } from './components/games/LuckyWheel';
-import { AnimalRace } from './components/games/AnimalRace';
-import { BalloonPop } from './components/games/BalloonPop';
-import { MysteryChests } from './components/games/MysteryChests';
-import { UfoAbduction } from './components/games/UfoAbduction';
-import { ClawMachine } from './components/games/ClawMachine';
-import { GachaMachine } from './components/games/GachaMachine';
-import { OceanFishing } from './components/games/OceanFishing';
-import { HotPotato } from './components/games/HotPotato';
-import { CaseOpening } from './components/games/CaseOpening';
-import { GenshinWish } from './components/games/GenshinWish';
 import { Users, RotateCcw } from 'lucide-react';
+
+const LuckyWheel = lazy(() => import('./components/games/LuckyWheel').then((m) => ({ default: m.LuckyWheel })));
+const AnimalRace = lazy(() => import('./components/games/AnimalRace').then((m) => ({ default: m.AnimalRace })));
+const BalloonPop = lazy(() => import('./components/games/BalloonPop').then((m) => ({ default: m.BalloonPop })));
+const MysteryChests = lazy(() => import('./components/games/MysteryChests').then((m) => ({ default: m.MysteryChests })));
+const UfoAbduction = lazy(() => import('./components/games/UfoAbduction').then((m) => ({ default: m.UfoAbduction })));
+const ClawMachine = lazy(() => import('./components/games/ClawMachine').then((m) => ({ default: m.ClawMachine })));
+const GachaMachine = lazy(() => import('./components/games/GachaMachine').then((m) => ({ default: m.GachaMachine })));
+const OceanFishing = lazy(() => import('./components/games/OceanFishing').then((m) => ({ default: m.OceanFishing })));
+const HotPotato = lazy(() => import('./components/games/HotPotato').then((m) => ({ default: m.HotPotato })));
+const CaseOpening = lazy(() => import('./components/games/CaseOpening').then((m) => ({ default: m.CaseOpening })));
+const GenshinWish = lazy(() => import('./components/games/GenshinWish').then((m) => ({ default: m.GenshinWish })));
 
 const MainGameArea: React.FC = () => {
   const {
@@ -40,22 +41,24 @@ const MainGameArea: React.FC = () => {
         <GameLobby />
       ) : (
         <div className="flex-1 flex flex-col w-full">
-          {activeGame === 'wheel' && <LuckyWheel />}
-          {activeGame === 'race' && <AnimalRace />}
-          {activeGame === 'balloon' && <BalloonPop />}
-          {activeGame === 'chests' && <MysteryChests />}
-          {activeGame === 'ufo' && <UfoAbduction />}
-          {activeGame === 'claw' && <ClawMachine />}
-          {activeGame === 'gacha' && <GachaMachine />}
-          {activeGame === 'fishing' && <OceanFishing />}
-          {activeGame === 'bomb' && <HotPotato />}
-          {activeGame === 'caseopen' && <CaseOpening />}
-          {activeGame === 'wish' && <GenshinWish />}
+          <Suspense fallback={<div className="flex-1 min-h-[460px]" aria-label="Đang tải trò chơi" />}>
+            {activeGame === 'wheel' && <LuckyWheel />}
+            {activeGame === 'race' && <AnimalRace />}
+            {activeGame === 'balloon' && <BalloonPop />}
+            {activeGame === 'chests' && <MysteryChests />}
+            {activeGame === 'ufo' && <UfoAbduction />}
+            {activeGame === 'claw' && <ClawMachine />}
+            {activeGame === 'gacha' && <GachaMachine />}
+            {activeGame === 'fishing' && <OceanFishing />}
+            {activeGame === 'bomb' && <HotPotato />}
+            {activeGame === 'caseopen' && <CaseOpening />}
+            {activeGame === 'wish' && <GenshinWish />}
+          </Suspense>
         </div>
       )}
 
       {/* Classroom Status Footer */}
-      <footer className="bg-slate-900/90 backdrop-blur-md border-t border-slate-800 px-4 py-2.5 text-xs sm:text-sm text-slate-300">
+      <footer className="bg-slate-950 border-t border-slate-800 px-4 py-2.5 text-xs sm:text-sm text-slate-300">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-2 font-black text-white">

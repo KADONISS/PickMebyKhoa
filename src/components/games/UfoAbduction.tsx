@@ -3,6 +3,7 @@ import { useClassroom } from '../../hooks/useClassroomStore';
 import { SPEED_DURATIONS } from '../../types';
 import { soundManager } from '../../utils/sound';
 import { GameStageHUD } from '../GameStageHUD';
+import { PixelStudentAvatar } from '../PixelStudentAvatar';
 import type { Student } from '../../types';
 
 interface CrowdPerson {
@@ -22,9 +23,10 @@ export const UfoAbduction: React.FC = () => {
   const [ufoY, setUfoY] = useState<number>(16);
   const [isBeamActive, setIsBeamActive] = useState(false);
   const [abductedStudent, setAbductedStudent] = useState<Student | null>(null);
-  const [liftHeight, setLiftHeight] = useState<number>(0);
 
   const ufoXRef = useRef<number>(50);
+  const ufoNodeRef = useRef<HTMLDivElement | null>(null);
+  const abductedPersonRef = useRef<HTMLDivElement | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const timeoutsRef = useRef<number[]>([]);
 
@@ -35,9 +37,15 @@ export const UfoAbduction: React.FC = () => {
   };
 
   const clearAllTimers = useCallback(() => {
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    if (animFrameRef.current !== null) cancelAnimationFrame(animFrameRef.current);
     timeoutsRef.current.forEach((id) => clearTimeout(id));
     timeoutsRef.current = [];
+  }, []);
+
+  const moveUfo = useCallback((x: number, y: number) => {
+    if (!ufoNodeRef.current) return;
+    ufoNodeRef.current.style.left = `${x}%`;
+    ufoNodeRef.current.style.top = `${y}%`;
   }, []);
 
   useEffect(() => {
@@ -72,10 +80,11 @@ export const UfoAbduction: React.FC = () => {
     setIsAbducting(false);
     setIsBeamActive(false);
     setAbductedStudent(null);
-    setLiftHeight(0);
     ufoXRef.current = 50;
     setUfoX(50);
-  }, [availableStudents]);
+    setUfoY(16);
+    moveUfo(50, 16);
+  }, [availableStudents, moveUfo]);
 
   useEffect(() => {
     return () => {
@@ -88,11 +97,11 @@ export const UfoAbduction: React.FC = () => {
     setIsAbducting(false);
     setIsBeamActive(false);
     setAbductedStudent(null);
-    setLiftHeight(0);
     ufoXRef.current = 50;
     setUfoX(50);
     setUfoY(16);
-  }, [clearAllTimers]);
+    moveUfo(50, 16);
+  }, [clearAllTimers, moveUfo]);
 
   const summonUfo = useCallback(() => {
     if (isAbducting || crowd.length === 0) return;
@@ -102,7 +111,10 @@ export const UfoAbduction: React.FC = () => {
     setIsAbducting(true);
     setIsBeamActive(false);
     setAbductedStudent(null);
-    setLiftHeight(0);
+    ufoXRef.current = 50;
+    setUfoX(50);
+    setUfoY(16);
+    moveUfo(50, 16);
 
     const totalDuration = SPEED_DURATIONS[gameSpeed];
     const startTime = performance.now();
@@ -126,8 +138,7 @@ export const UfoAbduction: React.FC = () => {
         );
         const currentY = 14 + Math.sin(elapsed * freq * 2) * 4;
         ufoXRef.current = currentX;
-        setUfoX(currentX);
-        setUfoY(currentY);
+        moveUfo(currentX, currentY);
 
         if (Math.floor(elapsed / 200) % 3 === 0) {
           soundManager.playTick(450 + (elapsed % 400));
@@ -140,12 +151,12 @@ export const UfoAbduction: React.FC = () => {
         const eased = 1 - Math.pow(1 - lockProgress, 3);
         const nextX = lockStartX + (targetX - lockStartX) * eased;
         ufoXRef.current = nextX;
-        setUfoX(nextX);
-        setUfoY(16);
+        moveUfo(nextX, 16);
 
         animFrameRef.current = requestAnimationFrame(animateFlight);
       } else {
         ufoXRef.current = targetX;
+        moveUfo(targetX, 16);
         setUfoX(targetX);
         setUfoY(16);
 
@@ -162,7 +173,10 @@ export const UfoAbduction: React.FC = () => {
             const liftElapsed = nowTime - liftStartTime;
             const progress = Math.min(liftElapsed / liftDuration, 1);
             const easedLift = Math.pow(progress, 2);
-            setLiftHeight(easedLift);
+            if (abductedPersonRef.current) {
+              abductedPersonRef.current.style.bottom = `${24 + easedLift * 280}px`;
+              abductedPersonRef.current.style.transform = `translateX(-50%) scale(${1 + easedLift * 0.75}) rotate(${easedLift * 14}deg)`;
+            }
 
             if (progress < 1) {
               animFrameRef.current = requestAnimationFrame(animateLift);
@@ -180,7 +194,7 @@ export const UfoAbduction: React.FC = () => {
     };
 
     animFrameRef.current = requestAnimationFrame(animateFlight);
-  }, [isAbducting, crowd, gameSpeed, clearAllTimers, openWinnerModal]);
+  }, [isAbducting, crowd, gameSpeed, clearAllTimers, openWinnerModal, moveUfo]);
 
   return (
     <GameStageHUD
@@ -196,8 +210,8 @@ export const UfoAbduction: React.FC = () => {
       {/* Sci-Fi Alien Night Stage */}
       <div className="relative w-full h-[62vh] min-h-[460px] rounded-3xl overflow-hidden border-2 border-cyan-500/40 shadow-2xl bg-gradient-to-b from-[#07091c] via-[#10153d] to-[#1e123c]">
         {/* Cosmic Nebula Glow */}
-        <div className="absolute -top-20 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-10 right-1/4 w-72 h-72 bg-purple-500/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-20 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full pointer-events-none" />
+        <div className="absolute top-10 right-1/4 w-72 h-72 bg-purple-500/10 rounded-full pointer-events-none" />
 
         {/* Twinkling Night Stars */}
         <div className="absolute inset-0 pointer-events-none">
@@ -239,11 +253,12 @@ export const UfoAbduction: React.FC = () => {
 
         {/* UFO Flying Saucer */}
         <div
-          className="absolute z-30 transform -translate-x-1/2 transition-transform duration-100 ease-out flex flex-col items-center"
+          ref={ufoNodeRef}
+          className="absolute z-30 transform -translate-x-1/2 flex flex-col items-center"
           style={{ left: `${ufoX}%`, top: `${ufoY}%` }}
         >
           <div className="relative w-32 sm:w-40 h-14 flex items-center justify-center">
-            <div className="absolute -top-4 w-14 sm:w-18 h-9 sm:h-11 rounded-t-full bg-cyan-300/45 border-2 border-cyan-200 backdrop-blur-sm shadow-[0_0_18px_rgba(6,182,212,0.85)] flex items-center justify-center">
+            <div className="absolute -top-4 w-14 sm:w-18 h-9 sm:h-11 rounded-t-full bg-cyan-300/55 border-2 border-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.7)] flex items-center justify-center">
               <span className="text-base sm:text-lg animate-bounce">👽</span>
             </div>
             <div className="relative w-full h-9 sm:h-11 rounded-full bg-gradient-to-r from-slate-400 via-slate-100 to-slate-400 border-2 border-cyan-300 shadow-2xl flex items-center justify-around px-3">
@@ -271,20 +286,18 @@ export const UfoAbduction: React.FC = () => {
         <div className="absolute bottom-6 inset-x-0 h-32 px-4 flex items-end justify-center pointer-events-none">
           {crowd.map((person) => {
             const isThisAbducted = abductedStudent?.id === person.student.id;
-            const bottomOffset = isThisAbducted ? 24 + liftHeight * 280 : 24 - person.offsetY;
 
             return (
               <div
                 key={person.student.id}
-                className={`absolute transform -translate-x-1/2 flex flex-col items-center transition-all ${
+                ref={isThisAbducted ? abductedPersonRef : null}
+                className={`absolute transform -translate-x-1/2 flex flex-col items-center ${
                   isThisAbducted ? 'z-40' : 'z-10'
                 }`}
                 style={{
                   left: `${person.baseX}%`,
-                  bottom: `${bottomOffset}px`,
-                  transform: isThisAbducted
-                    ? `translateX(-50%) scale(${1 + liftHeight * 0.75}) rotate(${liftHeight * 14}deg)`
-                    : 'translateX(-50%) scale(1)',
+                  bottom: `${isThisAbducted ? 24 : 24 - person.offsetY}px`,
+                  transform: 'translateX(-50%) scale(1)',
                 }}
               >
                 <div
@@ -297,13 +310,13 @@ export const UfoAbduction: React.FC = () => {
                   {person.student.name}
                 </div>
 
-                <div
-                  className={`text-2xl sm:text-3xl filter drop-shadow mt-1 ${
+                <PixelStudentAvatar
+                  student={person.student}
+                  size={36}
+                  className={`mt-1 ${
                     isThisAbducted ? 'animate-bounce' : ''
                   }`}
-                >
-                  {person.student.avatarEmoji || '🧑‍🚀'}
-                </div>
+                />
               </div>
             );
           })}

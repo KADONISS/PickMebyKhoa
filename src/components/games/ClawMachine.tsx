@@ -4,6 +4,7 @@ import { WHEEL_COLORS } from '../../utils/constants';
 import { SPEED_DURATIONS } from '../../types';
 import { soundManager } from '../../utils/sound';
 import { GameStageHUD } from '../GameStageHUD';
+import { PixelStudentAvatar } from '../PixelStudentAvatar';
 import type { Student } from '../../types';
 
 interface PrizeBall {
@@ -18,8 +19,6 @@ export const ClawMachine: React.FC = () => {
   const { availableStudents, openWinnerModal, gameSpeed } = useClassroom();
 
   const [balls, setBalls] = useState<PrizeBall[]>([]);
-  const [clawX, setClawX] = useState<number>(55);
-  const [clawY, setClawY] = useState<number>(10);
   const [clawOpen, setClawOpen] = useState<boolean>(false);
   const [isWobbling, setIsWobbling] = useState<boolean>(false);
   const [isOperating, setIsOperating] = useState<boolean>(false);
@@ -27,6 +26,8 @@ export const ClawMachine: React.FC = () => {
 
   const animFrameRef = useRef<number | null>(null);
   const timeoutsRef = useRef<number[]>([]);
+  const clawRef = useRef<HTMLDivElement | null>(null);
+  const cableRef = useRef<HTMLDivElement | null>(null);
 
   const addTimeout = (fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms);
@@ -35,9 +36,14 @@ export const ClawMachine: React.FC = () => {
   };
 
   const clearAllTimers = useCallback(() => {
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    if (animFrameRef.current !== null) cancelAnimationFrame(animFrameRef.current);
     timeoutsRef.current.forEach((id) => clearTimeout(id));
     timeoutsRef.current = [];
+  }, []);
+
+  const updateClawPosition = useCallback((x: number, y: number) => {
+    if (clawRef.current) clawRef.current.style.left = `${x}%`;
+    if (cableRef.current) cableRef.current.style.height = `${y * 3.8}px`;
   }, []);
 
   // Populate balls in cabinet
@@ -72,11 +78,10 @@ export const ClawMachine: React.FC = () => {
     setBalls(newBalls);
     setIsOperating(false);
     setGrabbedBall(null);
-    setClawX(55);
-    setClawY(10);
+    updateClawPosition(55, 10);
     setClawOpen(false);
     setIsWobbling(false);
-  }, [availableStudents]);
+  }, [availableStudents, updateClawPosition]);
 
   useEffect(() => {
     return () => {
@@ -88,11 +93,10 @@ export const ClawMachine: React.FC = () => {
     clearAllTimers();
     setIsOperating(false);
     setGrabbedBall(null);
-    setClawX(55);
-    setClawY(10);
+    updateClawPosition(55, 10);
     setClawOpen(false);
     setIsWobbling(false);
-  }, [clearAllTimers]);
+  }, [clearAllTimers, updateClawPosition]);
 
   const startClawGrab = useCallback(() => {
     if (isOperating || balls.length === 0) return;
@@ -119,7 +123,7 @@ export const ClawMachine: React.FC = () => {
         const progress = elapsed / railMoveDuration;
         const currentRailX = 24 + ((Math.sin(progress * Math.PI * 3) + 1) / 2) * 64;
         const finalX = currentRailX * (1 - progress) + targetX * progress;
-        setClawX(Math.max(20, Math.min(92, finalX)));
+        updateClawPosition(Math.max(20, Math.min(92, finalX)), 10);
 
         if (Math.floor(elapsed / 150) % 2 === 0) {
           soundManager.playClawMove();
@@ -127,7 +131,7 @@ export const ClawMachine: React.FC = () => {
 
         animFrameRef.current = requestAnimationFrame(animateRailMove);
       } else {
-        setClawX(targetX);
+        updateClawPosition(targetX, 10);
         soundManager.playClawMove();
 
         addTimeout(() => {
@@ -140,7 +144,7 @@ export const ClawMachine: React.FC = () => {
           const animateDrop = (t: number) => {
             const dropElapsed = t - dropStartTime;
             const dropProgress = Math.min(dropElapsed / 950, 1);
-            setClawY(10 + (targetY - 10) * dropProgress);
+            updateClawPosition(targetX, 10 + (targetY - 10) * dropProgress);
 
             if (dropProgress < 1) {
               animFrameRef.current = requestAnimationFrame(animateDrop);
@@ -156,7 +160,7 @@ export const ClawMachine: React.FC = () => {
                 const animatePull = (pt: number) => {
                   const pullElapsed = pt - pullStartTime;
                   const pullProgress = Math.min(pullElapsed / 1150, 1);
-                  setClawY(targetY - (targetY - 10) * pullProgress);
+                  updateClawPosition(targetX, targetY - (targetY - 10) * pullProgress);
 
                   if (isDramatic && pullProgress > 0.35 && pullProgress < 0.72) {
                     setIsWobbling(true);
@@ -175,7 +179,10 @@ export const ClawMachine: React.FC = () => {
                       const cElapsed = ct - chuteMoveStartTime;
                       const cProgress = Math.min(cElapsed / 950, 1);
 
-                      setClawX(currentClawX - (currentClawX - chuteTargetX) * cProgress);
+                      updateClawPosition(
+                        currentClawX - (currentClawX - chuteTargetX) * cProgress,
+                        10
+                      );
 
                       if (cProgress < 1) {
                         animFrameRef.current = requestAnimationFrame(animateChuteMove);
@@ -207,7 +214,7 @@ export const ClawMachine: React.FC = () => {
     };
 
     animFrameRef.current = requestAnimationFrame(animateRailMove);
-  }, [isOperating, balls, gameSpeed, clearAllTimers, openWinnerModal]);
+  }, [isOperating, balls, gameSpeed, clearAllTimers, openWinnerModal, updateClawPosition]);
 
   return (
     <GameStageHUD
@@ -260,16 +267,18 @@ export const ClawMachine: React.FC = () => {
 
           {/* Moving Crane Assembly */}
           <div
-            className="absolute top-0 transform -translate-x-1/2 z-25 pointer-events-none transition-all duration-75"
-            style={{ left: `${clawX}%`, top: '0px' }}
+            ref={clawRef}
+            className="absolute top-0 transform -translate-x-1/2 z-25 pointer-events-none"
+            style={{ left: '55%' }}
           >
             {/* Rail Trolley Carriage */}
             <div className="w-14 h-7 bg-gradient-to-r from-slate-600 via-slate-100 to-slate-600 rounded-b-lg shadow-md mx-auto border border-slate-400" />
 
             {/* Cable String */}
             <div
+              ref={cableRef}
               className="w-1.5 bg-slate-200 mx-auto transition-all duration-75 shadow-[0_0_6px_rgba(255,255,255,0.6)]"
-              style={{ height: `${clawY * 3.8}px` }}
+              style={{ height: '38px' }}
             />
 
             {/* Claw Head & 3-Prong Visual */}
@@ -306,7 +315,7 @@ export const ClawMachine: React.FC = () => {
                       height: `${grabbedBall.radius * 2}px`,
                     }}
                   >
-                    <span className="text-xl">{grabbedBall.student.avatarEmoji || '⭐'}</span>
+                    <PixelStudentAvatar student={grabbedBall.student} size={32} />
                     <span className="text-white font-black text-xs truncate px-1.5 py-0.5 rounded bg-slate-950/60 max-w-full projector-text">
                       {grabbedBall.student.name}
                     </span>
@@ -333,9 +342,7 @@ export const ClawMachine: React.FC = () => {
                     background: `radial-gradient(circle at 30% 25%, rgba(255,255,255,0.45), transparent 50%), ${b.color}`,
                   }}
                 >
-                  <span className="text-lg select-none filter drop-shadow">
-                    {b.student.avatarEmoji || '🧸'}
-                  </span>
+                  <PixelStudentAvatar student={b.student} size={30} />
                   <span className="text-white font-black text-xs text-center px-1.5 py-0.5 rounded bg-slate-950/55 truncate max-w-[92%] projector-text">
                     {b.student.name}
                   </span>

@@ -3,6 +3,7 @@ import { useClassroom } from '../../hooks/useClassroomStore';
 import { SPEED_DURATIONS } from '../../types';
 import { soundManager } from '../../utils/sound';
 import { GameStageHUD } from '../GameStageHUD';
+import { PixelStudentAvatar } from '../PixelStudentAvatar';
 
 export const HotPotato: React.FC = () => {
   const { availableStudents, openWinnerModal, gameSpeed } = useClassroom();
@@ -161,13 +162,13 @@ export const HotPotato: React.FC = () => {
                 )}
 
                 {/* Avatar Emoji */}
-                <span
-                  className={`text-2xl sm:text-3xl filter drop-shadow transition-transform ${
+                <PixelStudentAvatar
+                  student={student}
+                  size={40}
+                  className={`transition-transform ${
                     hasBomb ? 'scale-125' : ''
                   }`}
-                >
-                  {student.avatarEmoji || '⭐'}
-                </span>
+                />
 
                 {/* Student Name (High Contrast) */}
                 <span

@@ -23,12 +23,17 @@ export const OceanFishing: React.FC = () => {
 
   const [fishes, setFishes] = useState<SwimmingFish[]>([]);
   const [isFishing, setIsFishing] = useState<boolean>(false);
-  const [hookX, setHookX] = useState<number>(50);
-  const [hookY, setHookY] = useState<number>(18);
   const [hookedFish, setHookedFish] = useState<SwimmingFish | null>(null);
 
   const animFrameRef = useRef<number | null>(null);
   const timeoutsRef = useRef<number[]>([]);
+  const boatRef = useRef<HTMLDivElement | null>(null);
+  const lineRef = useRef<HTMLDivElement | null>(null);
+  const fishNodesRef = useRef(new Map<string, HTMLDivElement>());
+  const fishSpritesRef = useRef(new Map<string, HTMLSpanElement>());
+  const fishPositionsRef = useRef(new Map<string, { x: number; speed: number; direction: 1 | -1 }>());
+  const selectedFishIdRef = useRef<string | null>(null);
+  const attachedFishIdRef = useRef<string | null>(null);
 
   const addTimeout = (fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms);
@@ -37,14 +42,30 @@ export const OceanFishing: React.FC = () => {
   };
 
   const clearAllTimers = useCallback(() => {
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    if (animFrameRef.current !== null) cancelAnimationFrame(animFrameRef.current);
     timeoutsRef.current.forEach((id) => clearTimeout(id));
     timeoutsRef.current = [];
+  }, []);
+
+  const updateHookPosition = useCallback((x: number, y: number) => {
+    if (boatRef.current) boatRef.current.style.left = `${x}%`;
+    if (lineRef.current) {
+      lineRef.current.style.left = `${x}%`;
+      lineRef.current.style.height = `${y}%`;
+    }
+
+    const attachedFishId = attachedFishIdRef.current;
+    const attachedFish = attachedFishId ? fishNodesRef.current.get(attachedFishId) : null;
+    if (attachedFish) {
+      attachedFish.style.left = `${x}%`;
+      attachedFish.style.top = `${y}%`;
+    }
   }, []);
 
   useEffect(() => {
     const total = availableStudents.length;
     if (total === 0) {
+      fishPositionsRef.current.clear();
       setFishes([]);
       return;
     }
@@ -67,50 +88,71 @@ export const OceanFishing: React.FC = () => {
     });
 
     setFishes(newFishes);
+    fishPositionsRef.current = new Map(
+      newFishes.map((fish) => [fish.student.id, { x: fish.x, speed: fish.speed, direction: fish.direction }])
+    );
+    selectedFishIdRef.current = null;
+    attachedFishIdRef.current = null;
     setIsFishing(false);
     setHookedFish(null);
-    setHookX(50);
-    setHookY(18);
-  }, [availableStudents]);
+    updateHookPosition(50, 18);
+  }, [availableStudents, updateHookPosition]);
 
   // Ambient swimming loop
   useEffect(() => {
     let lastTime = performance.now();
-    let swimRaf: number;
+    let swimRaf: number | null = null;
 
     const ambientSwim = (now: number) => {
       const dt = (now - lastTime) / 16.66;
       lastTime = now;
 
-      setFishes((prev) =>
-        prev.map((f) => {
-          if (f.isHooked) return f;
-          let nx = f.x + f.speed * f.direction * dt * 0.4;
-          let ndir = f.direction;
+      fishPositionsRef.current.forEach((position, studentId) => {
+        if (studentId === selectedFishIdRef.current) return;
+        const fish = fishNodesRef.current.get(studentId);
+        if (!fish) return;
 
-          if (nx > 93) {
-            nx = 93;
-            ndir = -1;
-          } else if (nx < 7) {
-            nx = 7;
-            ndir = 1;
-          }
+        let x = position.x + position.speed * dt * 0.4 * (position.direction === 1 ? 1 : -1);
+        let direction = position.direction;
+        if (x > 93) {
+          x = 93;
+          direction = -1;
+        } else if (x < 7) {
+          x = 7;
+          direction = 1;
+        }
 
-          return {
-            ...f,
-            x: nx,
-            direction: ndir,
-          };
-        })
-      );
+        position.x = x;
+        position.direction = direction;
+        fish.style.left = `${x}%`;
+        const sprite = fishSpritesRef.current.get(studentId);
+        if (sprite) sprite.style.transform = direction === -1 ? 'scaleX(-1)' : 'scaleX(1)';
+      });
 
       swimRaf = requestAnimationFrame(ambientSwim);
     };
 
-    swimRaf = requestAnimationFrame(ambientSwim);
+    const startSwim = () => {
+      if (!document.hidden && swimRaf === null) {
+        lastTime = performance.now();
+        swimRaf = requestAnimationFrame(ambientSwim);
+      }
+    };
+    const stopSwim = () => {
+      if (swimRaf !== null) cancelAnimationFrame(swimRaf);
+      swimRaf = null;
+    };
+    const handleVisibilityChange = () => {
+      if (document.hidden) stopSwim();
+      else startSwim();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    startSwim();
 
     return () => {
-      cancelAnimationFrame(swimRaf);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      stopSwim();
       clearAllTimers();
     };
   }, [clearAllTimers]);
@@ -119,10 +161,11 @@ export const OceanFishing: React.FC = () => {
     clearAllTimers();
     setIsFishing(false);
     setHookedFish(null);
-    setHookX(50);
-    setHookY(18);
+    selectedFishIdRef.current = null;
+    attachedFishIdRef.current = null;
+    updateHookPosition(50, 18);
     setFishes((prev) => prev.map((f) => ({ ...f, isHooked: false })));
-  }, [clearAllTimers]);
+  }, [clearAllTimers, updateHookPosition]);
 
   const castFishingRod = useCallback(() => {
     if (isFishing || fishes.length === 0) return;
@@ -136,7 +179,14 @@ export const OceanFishing: React.FC = () => {
     const startTime = performance.now();
 
     const targetIdx = Math.floor(Math.random() * fishes.length);
-    const target = fishes[targetIdx];
+    const selected = fishes[targetIdx];
+    const position = fishPositionsRef.current.get(selected.student.id);
+    const target = position
+      ? { ...selected, x: position.x, direction: position.direction }
+      : selected;
+    selectedFishIdRef.current = target.student.id;
+    attachedFishIdRef.current = null;
+    updateHookPosition(50, 18);
     const searchPhase = totalDuration * 0.65;
 
     const animateHook = (currentTime: number) => {
@@ -149,14 +199,13 @@ export const OceanFishing: React.FC = () => {
         const currentHookX =
           50 + Math.sin(progress * Math.PI * 2) * 20 * (1 - progress) + (target.x - 50) * progress;
 
-        setHookX(currentHookX);
-        setHookY(currentHookDepth);
+        updateHookPosition(currentHookX, currentHookDepth);
 
         animFrameRef.current = requestAnimationFrame(animateHook);
       } else {
         soundManager.playTick(1300);
-        setHookX(target.x);
-        setHookY(target.y);
+        attachedFishIdRef.current = target.student.id;
+        updateHookPosition(target.x, target.y);
 
         const hookedFishState = { ...target, isHooked: true };
         setHookedFish(hookedFishState);
@@ -177,7 +226,7 @@ export const OceanFishing: React.FC = () => {
             const eased = Math.pow(reelProgress, 2);
 
             const reeledY = target.y - (target.y - 18) * eased;
-            setHookY(reeledY);
+            updateHookPosition(target.x, reeledY);
 
             if (reelProgress < 1) {
               animFrameRef.current = requestAnimationFrame(animateReel);
@@ -194,7 +243,7 @@ export const OceanFishing: React.FC = () => {
     };
 
     animFrameRef.current = requestAnimationFrame(animateHook);
-  }, [isFishing, fishes, gameSpeed, clearAllTimers, openWinnerModal]);
+  }, [isFishing, fishes, gameSpeed, clearAllTimers, openWinnerModal, updateHookPosition]);
 
   return (
     <GameStageHUD
@@ -212,8 +261,9 @@ export const OceanFishing: React.FC = () => {
         {/* Sea Surface & Wooden Boat */}
         <div className="relative h-20 bg-gradient-to-b from-sky-300 via-sky-400 to-blue-500 border-b-2 border-white/50 flex items-center justify-between px-8 z-30">
           <div
-            className="absolute top-2 transform -translate-x-1/2 flex items-center gap-1 transition-all duration-150"
-            style={{ left: `${hookX}%` }}
+            ref={boatRef}
+            className="absolute top-2 transform -translate-x-1/2 flex items-center gap-1"
+            style={{ left: '50%' }}
           >
             <div className="relative text-4xl sm:text-5xl filter drop-shadow animate-wobble">
               ⛵
@@ -221,7 +271,7 @@ export const OceanFishing: React.FC = () => {
             <div className="absolute -top-3 left-3 text-xl animate-bounce">🐱</div>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 h-4 bg-white/25 backdrop-blur-sm rounded-t-full animate-pulse" />
+          <div className="absolute inset-x-0 bottom-0 h-4 bg-white/25 rounded-t-full animate-pulse" />
         </div>
 
         {/* Ocean Depths */}
@@ -241,8 +291,9 @@ export const OceanFishing: React.FC = () => {
 
           {/* Fishing Line & Hook */}
           <div
-            className="absolute top-0 z-25 pointer-events-none transition-all duration-75"
-            style={{ left: `${hookX}%`, height: `${hookY}%` }}
+            ref={lineRef}
+            className="absolute top-0 z-25 pointer-events-none"
+            style={{ left: '50%', height: '18%' }}
           >
             <div className="w-[2px] h-full bg-white/90 shadow-[0_0_6px_white] mx-auto" />
             <div className="text-2xl filter drop-shadow -mt-1 -ml-2 animate-wobble">🪝</div>
@@ -251,13 +302,17 @@ export const OceanFishing: React.FC = () => {
           {/* Swimming Fish (Students) */}
           {fishes.map((fish) => {
             const isBitten = hookedFish?.student.id === fish.student.id;
-            const currentY = isBitten ? hookY : fish.y;
-            const currentX = isBitten ? hookX : fish.x;
+            const currentY = fish.y;
+            const currentX = fish.x;
 
             return (
               <div
                 key={fish.student.id}
-                className={`absolute flex items-center gap-1.5 transition-all duration-75 transform -translate-x-1/2 -translate-y-1/2 ${
+                ref={(node) => {
+                  if (node) fishNodesRef.current.set(fish.student.id, node);
+                  else fishNodesRef.current.delete(fish.student.id);
+                }}
+                className={`absolute flex items-center gap-1.5 transform -translate-x-1/2 -translate-y-1/2 ${
                   isBitten
                     ? 'z-30 scale-125 ring-4 ring-amber-400 rounded-2xl p-1.5 bg-amber-400/25'
                     : 'z-10'
@@ -265,9 +320,12 @@ export const OceanFishing: React.FC = () => {
                 style={{ left: `${currentX}%`, top: `${currentY}%` }}
               >
                 <span
-                  className={`text-2xl sm:text-3xl filter drop-shadow select-none inline-block ${
-                    fish.direction === -1 ? 'scale-x-[-1]' : 'scale-x-100'
-                  } ${isBitten ? 'animate-bounce' : ''}`}
+                  ref={(node) => {
+                    if (node) fishSpritesRef.current.set(fish.student.id, node);
+                    else fishSpritesRef.current.delete(fish.student.id);
+                  }}
+                  className={`text-2xl sm:text-3xl filter drop-shadow select-none inline-block ${isBitten ? 'animate-bounce' : ''}`}
+                  style={{ transform: fish.direction === -1 ? 'scaleX(-1)' : 'scaleX(1)' }}
                 >
                   {fish.emoji}
                 </span>

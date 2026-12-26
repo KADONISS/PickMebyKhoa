@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useClassroom } from '../hooks/useClassroomStore';
+import { PixelStudentAvatar } from './PixelStudentAvatar';
 import {
   X,
   Users,
@@ -124,13 +125,13 @@ export const ClassroomDrawer: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/75 backdrop-blur-sm transition-opacity animate-in fade-in">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/85 transition-opacity animate-in fade-in">
       <div className="absolute inset-y-0 right-0 flex max-w-full pl-10">
-        <div className="w-screen max-w-md bg-slate-900/95 backdrop-blur-xl text-slate-100 border-l border-slate-700/80 shadow-2xl flex flex-col h-full transform transition-all animate-in slide-in-from-right duration-300">
+        <div className="w-screen max-w-md bg-slate-950 text-slate-100 border-l border-slate-700/80 shadow-2xl flex flex-col h-full transform transition-all animate-in slide-in-from-right duration-300">
           {/* Header */}
           <div className="p-5 bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white flex items-center justify-between shadow-md">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-black/20 backdrop-blur-md flex items-center justify-center font-black text-xl border border-white/15">
+              <div className="w-10 h-10 rounded-xl bg-black/25 flex items-center justify-center font-black text-xl border border-white/15">
                 🏰
               </div>
               <div>
@@ -337,9 +338,7 @@ export const ClassroomDrawer: React.FC = () => {
                           <span className="text-xs font-mono text-slate-400 w-5 text-right">
                             {idx + 1}
                           </span>
-                          <span className="text-xl shrink-0" role="img" aria-label="avatar">
-                            {student.avatarEmoji || '👤'}
-                          </span>
+                          <PixelStudentAvatar student={student} size={28} />
                           <div className="truncate">
                             <span
                               className={`text-sm font-bold truncate block ${

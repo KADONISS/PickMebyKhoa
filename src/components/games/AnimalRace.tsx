@@ -4,6 +4,7 @@ import { SPEED_DURATIONS } from '../../types';
 import { soundManager } from '../../utils/sound';
 import { Flag, Trophy, Crown } from 'lucide-react';
 import { GameStageHUD } from '../GameStageHUD';
+import { PixelStudentAvatar } from '../PixelStudentAvatar';
 import type { Student } from '../../types';
 
 interface RacerState {
@@ -219,7 +220,7 @@ export const AnimalRace: React.FC = () => {
                 }`}
               >
                 <span>{medals[index]}</span>
-                <span>{racer.student.avatarEmoji}</span>
+                <PixelStudentAvatar student={racer.student} size={24} />
                 <span className="truncate max-w-[85px]">{racer.student.name}</span>
                 <span className="text-amber-300 font-mono">{Math.floor(racer.progress)}%</span>
               </div>
@@ -230,7 +231,7 @@ export const AnimalRace: React.FC = () => {
     >
       {/* Countdown Overlay Modal */}
       {raceStatus === 'countdown' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 animate-in fade-in">
           <div className="text-center animate-pop-in">
             <div className="text-7xl sm:text-9xl font-black bg-gradient-to-tr from-amber-300 via-orange-500 to-yellow-200 bg-clip-text text-transparent filter drop-shadow-2xl animate-bounce">
               {countdownNum}
@@ -312,13 +313,13 @@ export const AnimalRace: React.FC = () => {
 
                     {/* Animal Emoji + Effects */}
                     <div className="relative flex items-center justify-center">
-                      <span
-                        className={`text-2xl sm:text-3xl filter drop-shadow select-none inline-block transition-transform ${
+                      <PixelStudentAvatar
+                        student={racer.student}
+                        size={40}
+                        className={`select-none transition-transform ${
                           raceStatus === 'racing' ? 'animate-bounce-slight' : ''
                         } ${racer.isBoosting ? 'scale-125' : 'scale-100'}`}
-                      >
-                        {racer.student.avatarEmoji || '🐰'}
-                      </span>
+                      />
 
                       {racer.isBoosting && raceStatus === 'racing' && (
                         <span className="absolute -top-3 -right-2 text-xs bg-amber-400 text-slate-950 rounded-full px-1 font-black shadow">

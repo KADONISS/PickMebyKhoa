@@ -5,6 +5,7 @@ import { SPEED_DURATIONS } from '../../types';
 import { soundManager } from '../../utils/sound';
 import { Hand } from 'lucide-react';
 import { GameStageHUD } from '../GameStageHUD';
+import { PixelStudentAvatar } from '../PixelStudentAvatar';
 import type { Student } from '../../types';
 
 interface BalloonItem {
@@ -170,7 +171,7 @@ export const BalloonPop: React.FC = () => {
       {/* Sky Canvas / Balloon Arena */}
       <div className="relative w-full h-[62vh] min-h-[450px] bg-gradient-to-b from-sky-500 via-sky-300 to-indigo-100 rounded-3xl border-4 border-sky-200/70 shadow-2xl overflow-hidden select-none">
         {/* Sun & Fluffy clouds background */}
-        <div className="absolute -top-10 -right-10 w-36 h-36 bg-amber-300/60 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -top-10 -right-10 w-36 h-36 bg-amber-300/25 rounded-full pointer-events-none" />
         <div className="absolute top-6 left-12 w-36 h-11 bg-white/75 rounded-full blur-[2px] animate-float opacity-85 pointer-events-none" />
         <div className="absolute top-20 right-20 w-48 h-14 bg-white/65 rounded-full blur-[2px] animate-float-slow opacity-75 pointer-events-none" />
         <div className="absolute bottom-14 left-1/3 w-40 h-12 bg-white/55 rounded-full blur-[2px] animate-float opacity-65 pointer-events-none" />
@@ -243,12 +244,10 @@ export const BalloonPop: React.FC = () => {
                     <div className="absolute top-2.5 left-3 w-4 h-6 bg-white/50 rounded-full transform -rotate-35 blur-[0.5px]" />
 
                     {/* Avatar Emoji */}
-                    <span className="text-xl sm:text-2xl filter drop-shadow select-none">
-                      {b.student.avatarEmoji || '🎈'}
-                    </span>
+                    <PixelStudentAvatar student={b.student} size={32} />
 
                     {/* High-Contrast Student Name */}
-                    <span className="mt-0.5 text-white font-black text-xs sm:text-sm text-center px-1.5 py-0.5 rounded-lg bg-slate-950/35 backdrop-blur-[1px] line-clamp-2 leading-tight projector-text">
+                    <span className="mt-0.5 text-white font-black text-xs sm:text-sm text-center px-1.5 py-0.5 rounded-lg bg-slate-950/65 line-clamp-2 leading-tight projector-text">
                       {b.student.name}
                     </span>
                   </div>

@@ -5,6 +5,7 @@ import { SPEED_DURATIONS, SPEED_LABELS } from '../../types';
 import type { CaseRarity, Student } from '../../types';
 import { soundManager } from '../../utils/sound';
 import { GameStageHUD } from '../GameStageHUD';
+import { PixelStudentAvatar } from '../PixelStudentAvatar';
 
 // Viewport-independent geometry constants (px)
 const CARD_WIDTH = 164;
@@ -701,7 +702,7 @@ export const CaseOpening: React.FC = () => {
 
           {/* Unlock Intro Flash Overlay */}
           {phase === 'unlocking' && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/65 backdrop-blur-[2px] pointer-events-none">
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/80 pointer-events-none">
               <div className="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500/25 via-yellow-400/35 to-amber-500/25 border-2 border-amber-300 shadow-[0_0_32px_rgba(255,215,0,0.45)] flex items-center gap-3 animate-pop-in">
                 <span className="text-2xl sm:text-3xl animate-bounce-slight" aria-hidden="true">
                   🗝️
@@ -787,7 +788,7 @@ export const CaseOpening: React.FC = () => {
 
                     {/* Avatar Emoji */}
                     <div className="relative z-10 text-3xl sm:text-4xl filter drop-shadow-md leading-none my-0.5">
-                      {isRare ? '🌟' : card.student.avatarEmoji || '🎓'}
+                      {isRare ? '🌟' : <PixelStudentAvatar student={card.student} size={32} />}
                     </div>
 
                     {/* High-Contrast Student Name for Projector */}
